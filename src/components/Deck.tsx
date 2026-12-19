@@ -31,9 +31,9 @@ export default function Deck() {
   return (
     <main className="deck" style={{ ['--tint' as string]: chapter.tint }}>
       <header className="top">
-        <a className="brand" href="#top" onClick={() => { setOpen(null); setActive(0) }}>JUNIOR NGWEJ<span> / PORTFOLIO</span></a>
+        <a className="brand" href="/" onClick={event => { event.preventDefault(); setOpen(null); setActive(0); document.getElementById("top")?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" }) }}>JUNIOR NGWEJ<span> / PORTFOLIO</span></a>
         <nav className="top-nav" aria-label="Navigation principale">
-          <a href="#work">Projets</a><a href="#journey">Parcours</a><a href="#contact">Contact</a>
+          <a href="/" onClick={event => { event.preventDefault(); document.getElementById("work")?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" }) }}>Projets</a><a href="/" onClick={event => { event.preventDefault(); document.getElementById("journey")?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" }) }}>Parcours</a><a href="/" onClick={event => { event.preventDefault(); document.getElementById("contact")?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" }) }}>Contact</a>
         </nav>
         <span className="availability"><i /> LUBUMBASHI, RDC</span>
       </header>
@@ -45,7 +45,7 @@ export default function Deck() {
           <h1>J’explore.<br /><em>Je construis.</em><br />Je comprends.</h1>
           <p className="hero-description">Étudiant en Intelligence Artificielle et développeur logiciel. Je transforme des idées en applications, prototypes et systèmes intelligents — avec l’envie de comprendre chaque couche, du modèle à l’architecture.</p>
           <div className="hero-actions">
-            <a className="btn solid" href="#work">Explorer mes projets <span>↘</span></a>
+            <a className="btn solid" href="/" onClick={event => { event.preventDefault(); document.getElementById("work")?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" }) }}>Explorer mes projets <span>↘</span></a>
             <button className="btn ghost" onClick={() => morph(0)}>Découvrir mon parcours <span>↗</span></button>
           </div>
           <div className="hero-footnote"><span>01 — 08</span><span>BUILDING WHAT’S NEXT</span></div>
