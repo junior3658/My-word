@@ -35,6 +35,7 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
     lastTime: 0, previousTime: 0, startPosition: 0, moved: false,
   })
   const suppressClick = useRef(false)
+  const lastInteraction = useRef(0)
   const wheelTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const stepSize = useCallback(() => {
@@ -104,6 +105,22 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (reducedMotion() || connection?.saveData) return
+    let visible = true
+    const observer = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? false }, { threshold: 0.35 })
+    observer.observe(stage)
+    const timer = window.setInterval(() => {
+      if (!visible || document.hidden || drag.current.active || stage.matches(':hover') || stage.contains(document.activeElement)) return
+      if (Date.now() - lastInteraction.current < 6000) return
+      animateTo((Math.round(position.current.value) + 1) % cards.length, 0.85)
+    }, 3000)
+    return () => { window.clearInterval(timer); observer.disconnect() }
+  }, [animateTo, cards.length])
+
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
     const onWheel = (event: WheelEvent) => {
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
       const next = clamp(position.current.value + delta / 620, 0, cards.length - 1)
@@ -127,6 +144,7 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
   }, [animateTo, cards.length, render])
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    lastInteraction.current = Date.now()
     if (event.pointerType === 'mouse' && event.button !== 0) return
     gsap.killTweensOf(position.current)
     const now = performance.now()
@@ -171,6 +189,7 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    lastInteraction.current = Date.now()
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault()
       animateTo(Math.round(position.current.value) + (event.key === 'ArrowRight' ? 1 : -1))
