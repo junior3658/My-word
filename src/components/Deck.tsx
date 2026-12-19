@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { gsap } from 'gsap'
 import { Flip } from 'gsap/Flip'
@@ -32,9 +33,12 @@ export default function Deck() {
   const bgA = useRef<HTMLDivElement>(null)
   const bgB = useRef<HTMLDivElement>(null)
   const bgActive = useRef<0 | 1>(0)
+  const bgTimeline = useRef<gsap.core.Timeline | null>(null)
+  const themeInitialized = useRef(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const closeChapterRef = useRef<HTMLButtonElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
+  const chapterTrigger = useRef<HTMLElement | null>(null)
   const origin = useRef({ x: 0, y: 0 })
   const active = immersiveCards[activeIndex]
 
@@ -56,6 +60,7 @@ export default function Deck() {
   useEffect(() => {
     const page = pageRef.current
     if (!page) return
+    if (!themeInitialized.current) { themeInitialized.current = true; return }
     const theme = active.theme
     const duration = reducedMotion() ? 0 : .72
     gsap.to(page, {
@@ -68,15 +73,18 @@ export default function Deck() {
       '--overlay': theme.overlay,
       overwrite: 'auto',
     })
-    const nextLayer = bgActive.current === 0 ? bgB.current : bgA.current
+    bgTimeline.current?.kill()
+    const nextIndex = bgActive.current === 0 ? 1 : 0
+    const nextLayer = nextIndex === 0 ? bgA.current : bgB.current
     const currentLayer = bgActive.current === 0 ? bgA.current : bgB.current
     if (nextLayer) {
       nextLayer.style.backgroundImage = 'url("' + import.meta.env.BASE_URL + active.image + '")'
       gsap.set(nextLayer, { opacity: 0, scale: 1.1 })
-      const timeline = gsap.timeline()
+      if (currentLayer) gsap.set(currentLayer, { opacity: 1, scale: 1.035 })
+      const timeline = gsap.timeline({ onComplete: () => { bgActive.current = nextIndex as 0 | 1 } })
       timeline.to(nextLayer, { opacity: 1, scale: 1.035, duration, ease: 'power2.inOut' }, 0)
       if (currentLayer) timeline.to(currentLayer, { opacity: 0, duration, ease: 'power2.inOut' }, 0)
-      timeline.add(() => { bgActive.current = bgActive.current === 0 ? 1 : 0 })
+      bgTimeline.current = timeline
     }
     if (titleRef.current && !reducedMotion()) {
       const words = titleRef.current.querySelectorAll('.project-title-word')
@@ -88,9 +96,17 @@ export default function Deck() {
     if (chapterOpen === null) return
     closeChapterRef.current?.focus()
     document.body.style.overflow = 'hidden'
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setChapterOpen(null) }
+    const dialog = document.querySelector<HTMLElement>('.chapter-dialog')
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); setChapterOpen(null); return }
+      if (event.key !== 'Tab' || !dialog) return
+      const items = Array.from(dialog.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+      if (!items.length) return
+      if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items[items.length - 1].focus() }
+      else if (!event.shiftKey && document.activeElement === items[items.length - 1]) { event.preventDefault(); items[0].focus() }
+    }
     window.addEventListener('keydown', onKey)
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; chapterTrigger.current?.focus() }
   }, [chapterOpen])
 
   const openProject = (card: ImmersiveCard, element: HTMLElement) => {
@@ -100,6 +116,11 @@ export default function Deck() {
     origin.current = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
     setFlipState(reducedMotion() ? null : Flip.getState(element))
     flushSync(() => setProjectOpen(card))
+  }
+
+  const scrollTo = (id: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault()
+    document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })
   }
 
   const openActiveProject = () => {
@@ -115,9 +136,9 @@ export default function Deck() {
         <div className="project-backdrop-veil" />
       </div>
       <header className="global-header">
-        <a className="global-brand" href="#top">JUNIOR NGWEJ <span>/ PORTFOLIO</span></a>
+        <a className="global-brand" href="/" onClick={scrollTo("top")}>JUNIOR NGWEJ <span>/ PORTFOLIO</span></a>
         <nav aria-label="Navigation principale">
-          <a href="#projects">Projets</a><a href="#chapters">Parcours</a><a href="#contact">Contact</a>
+          <a href="/" onClick={scrollTo("projects")}>Projets</a><a href="/" onClick={scrollTo("chapters")}>Parcours</a><a href="/" onClick={scrollTo("contact")}>Contact</a>
         </nav>
         <span className="global-location">Lubumbashi, RDC</span>
       </header>
@@ -147,7 +168,7 @@ export default function Deck() {
         <div className="chapters-heading"><p className="intro-label">Beyond the projects</p><h2>Le parcours derrière<br />les interfaces.</h2></div>
         <div className="chapter-links">
           {chapters.map((chapter, index) => (
-            <button key={chapter.id} type="button" onClick={() => setChapterOpen(index)}>
+            <button key={chapter.id} type="button" onClick={event => { chapterTrigger.current = event.currentTarget; setChapterOpen(index) }}>
               <span>{chapter.eyebrow}</span><strong>{chapter.title}</strong><i>↗</i><small>{chapter.blurb}</small>
             </button>
           ))}
@@ -167,7 +188,7 @@ export default function Deck() {
           <Panel id={chapters[chapterOpen].id} />
         </section>
       </div>}
-      {projectOpen && <ProjectReveal card={projectOpen} flipState={flipState} origin={origin.current} onClosed={() => { setProjectOpen(null); previousFocus.current?.focus() }} />}
+      {projectOpen && <ProjectReveal card={projectOpen} flipState={flipState} origin={origin.current} onClosed={() => { setProjectOpen(null); setFlipState(null); previousFocus.current?.focus() }} />}
     </main>
   )
 }

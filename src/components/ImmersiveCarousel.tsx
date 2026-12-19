@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import type { PointerEvent, KeyboardEvent } from 'react'
 import { gsap } from 'gsap'
 import type { ImmersiveCard } from '../data/immersive'
 
@@ -7,6 +8,16 @@ type Props = {
   activeIndex: number
   onActiveChange: (index: number) => void
   onOpen: (card: ImmersiveCard, element: HTMLElement) => void
+}
+type DragState = {
+  active: boolean
+  startX: number
+  lastX: number
+  previousX: number
+  lastTime: number
+  previousTime: number
+  startPosition: number
+  moved: boolean
 }
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
@@ -19,16 +30,17 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
   const imageRefs = useRef<(HTMLImageElement | null)[]>([])
   const position = useRef({ value: 0 })
   const activeRef = useRef(activeIndex)
-  const drag = useRef({ active: false, startX: 0, lastX: 0, lastTime: 0, startPosition: 0, moved: false })
+  const drag = useRef<DragState>({
+    active: false, startX: 0, lastX: 0, previousX: 0,
+    lastTime: 0, previousTime: 0, startPosition: 0, moved: false,
+  })
   const suppressClick = useRef(false)
   const wheelTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const stepSize = useCallback(() => {
-    const card = cardRefs.current[0]
-    const width = card?.getBoundingClientRect().width || 300
+    const width = cardRefs.current[0]?.getBoundingClientRect().width || 300
     const viewport = window.innerWidth
-    const factor = viewport <= 650 ? 0.78 : viewport <= 1000 ? 0.66 : 0.70
-    return width * factor
+    return width * (viewport <= 650 ? 0.78 : viewport <= 1000 ? 0.66 : 0.70)
   }, [])
 
   const render = useCallback(() => {
@@ -38,12 +50,20 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
       if (!card) return
       const distance = index - value
       const absolute = Math.abs(distance)
-      const scale = absolute < 1 ? 1 - absolute * 0.18 : absolute < 2 ? 0.82 - (absolute - 1) * 0.14 : Math.max(0.52, 0.68 - (absolute - 2) * 0.08)
+      const scale = absolute < 1
+        ? 1 - absolute * 0.18
+        : absolute < 2
+          ? 0.82 - (absolute - 1) * 0.14
+          : Math.max(0.52, 0.68 - (absolute - 2) * 0.08)
       const x = distance * stepSize()
-      const z = -Math.abs(distance) * (mobile ? 85 : 145)
+      const z = -absolute * (mobile ? 85 : 145)
       const rotation = clamp(-distance * (mobile ? 20 : 29), -62, 62)
-      const opacity = absolute < 1 ? 1 - absolute * 0.14 : absolute < 2.55 ? 0.86 - (absolute - 1) * 0.22 : 0
-      card.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${rotation}deg) scale(${scale})`
+      const opacity = absolute < 1
+        ? 1 - absolute * 0.14
+        : absolute < 2.55
+          ? 0.86 - (absolute - 1) * 0.22
+          : 0
+      card.style.transform = 'translate3d(' + x + 'px,0,' + z + 'px) rotateY(' + rotation + 'deg) scale(' + scale + ')'
       card.style.opacity = String(opacity)
       card.style.zIndex = String(100 - Math.round(absolute * 10))
       card.style.pointerEvents = opacity < 0.12 ? 'none' : 'auto'
@@ -85,10 +105,17 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
     const stage = stageRef.current
     if (!stage) return
     const onWheel = (event: WheelEvent) => {
-      event.preventDefault()
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
       const next = clamp(position.current.value + delta / 620, 0, cards.length - 1)
-      gsap.to(position.current, { value: next, duration: reducedMotion() ? 0 : 0.48, ease: 'power2.out', overwrite: true, onUpdate: render })
+      if (Math.abs(next - position.current.value) < 0.0001) return
+      event.preventDefault()
+      gsap.to(position.current, {
+        value: next,
+        duration: reducedMotion() ? 0 : 0.48,
+        ease: 'power2.out',
+        overwrite: true,
+        onUpdate: render,
+      })
       if (wheelTimer.current) clearTimeout(wheelTimer.current)
       wheelTimer.current = setTimeout(() => animateTo(Math.round(position.current.value), 0.62), 130)
     }
@@ -99,18 +126,32 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
     }
   }, [animateTo, cards.length, render])
 
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
     gsap.killTweensOf(position.current)
-    drag.current = { active: true, startX: event.clientX, lastX: event.clientX, lastTime: performance.now(), startPosition: position.current.value, moved: false }
-    event.currentTarget.setPointerCapture(event.pointerId)
+    const now = performance.now()
+    drag.current = {
+      active: true,
+      startX: event.clientX,
+      lastX: event.clientX,
+      previousX: event.clientX,
+      lastTime: now,
+      previousTime: now,
+      startPosition: position.current.value,
+      moved: false,
+    }
+    const target = event.target as HTMLElement
+    const captureTarget = target.closest('button.project-card') as HTMLElement | null
+    ;(captureTarget || event.currentTarget).setPointerCapture(event.pointerId)
   }
 
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!drag.current.active) return
     const delta = event.clientX - drag.current.startX
     if (Math.abs(delta) > 5) drag.current.moved = true
     position.current.value = clamp(drag.current.startPosition - delta / stepSize(), 0, cards.length - 1)
+    drag.current.previousX = drag.current.lastX
+    drag.current.previousTime = drag.current.lastTime
     drag.current.lastX = event.clientX
     drag.current.lastTime = performance.now()
     render()
@@ -118,8 +159,9 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
 
   const onPointerUp = () => {
     if (!drag.current.active) return
-    const velocity = (drag.current.lastX - drag.current.startX) / Math.max(1, drag.current.lastTime - (drag.current.lastTime - 80))
-    const projected = clamp(position.current.value - velocity * 0.20 / stepSize() * 1000, 0, cards.length - 1)
+    const elapsed = Math.max(1, drag.current.lastTime - drag.current.previousTime)
+    const velocity = (drag.current.lastX - drag.current.previousX) / elapsed
+    const projected = clamp(position.current.value - (velocity * 180) / stepSize(), 0, cards.length - 1)
     if (drag.current.moved) {
       suppressClick.current = true
       window.setTimeout(() => { suppressClick.current = false }, 180)
@@ -128,7 +170,7 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
     animateTo(Math.round(projected), 0.78)
   }
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault()
       animateTo(Math.round(position.current.value) + (event.key === 'ArrowRight' ? 1 : -1))
@@ -145,7 +187,7 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
     }
   }
 
-  const tilt = (event: React.PointerEvent<HTMLButtonElement>, index: number) => {
+  const tilt = (event: PointerEvent<HTMLButtonElement>, index: number) => {
     if (reducedMotion() || event.pointerType !== 'mouse' || index !== activeRef.current) return
     const rect = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width * 2 - 1
@@ -159,6 +201,11 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
   const resetTilt = (index: number) => {
     const inner = innerRefs.current[index]
     const image = imageRefs.current[index]
+    if (reducedMotion()) {
+      if (inner) gsap.set(inner, { rotateX: 0, rotateY: 0 })
+      if (image) gsap.set(image, { x: 0, y: 0, scale: 1 })
+      return
+    }
     if (inner) gsap.to(inner, { rotateX: 0, rotateY: 0, duration: 0.38, ease: 'power2.out' })
     if (image) gsap.to(image, { x: 0, y: 0, scale: 1, duration: 0.42, ease: 'power2.out' })
   }
@@ -169,7 +216,8 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
         className="carousel-stage"
         ref={stageRef}
         role="group"
-        aria-label="Carrousel des projets. Utilisez les flèches gauche et droite pour naviguer."
+        aria-roledescription="carrousel"
+        aria-label="Projets. Utilisez les flèches gauche et droite pour naviguer."
         tabIndex={0}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -184,7 +232,7 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
             ref={element => { cardRefs.current[index] = element }}
             data-flip-id={card.slug}
             type="button"
-            aria-label={`${card.name}, ${card.status}. ${Math.round(position.current.value) === index ? 'Projet actif' : 'Sélectionner le projet'}`}
+            aria-label={card.name + ', ' + card.status + '. ' + (activeIndex === index ? 'Projet actif' : 'Sélectionner le projet')}
             aria-pressed={activeIndex === index}
             onClick={event => {
               if (suppressClick.current) { event.preventDefault(); return }
@@ -201,14 +249,15 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
               <img
                 className="project-card-image"
                 ref={element => { imageRefs.current[index] = element }}
-                src={`${import.meta.env.BASE_URL}${card.image}`}
-                alt={`Aperçu de l’interface de ${card.name}, données de démonstration`}
+                src={import.meta.env.BASE_URL + card.image}
+                alt={'Aperçu de l’interface de ' + card.name + ', données de démonstration'}
                 loading={Math.abs(index - activeIndex) < 1 ? 'eager' : 'lazy'}
                 draggable={false}
               />
               <span className="project-card-shade" />
               <span className="project-card-caption">
                 <span className="project-card-category">{card.category}</span>
+                <span className="project-card-caption-note">Aperçu de l’interface</span>
                 <strong>{card.name}</strong>
                 <span className="project-card-status">{card.status}</span>
               </span>
@@ -218,23 +267,23 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
         ))}
       </div>
       <div className="carousel-controls">
-        <div className="carousel-thumbnails" aria-label="Choisir un projet">
+        <div className="carousel-thumbnails" role="group" aria-label="Choisir un projet">
           {cards.map((card, index) => (
             <button
               key={card.slug}
               type="button"
-              className={`carousel-thumb ${activeIndex === index ? 'is-active' : ''}`}
-              aria-label={`Afficher ${card.name}`}
+              className={'carousel-thumb ' + (activeIndex === index ? 'is-active' : '')}
+              aria-label={'Afficher ' + card.name}
               aria-pressed={activeIndex === index}
               onClick={() => animateTo(index)}
             >
-              <img src={`${import.meta.env.BASE_URL}${card.image}`} alt="" loading="lazy" />
+              <img src={import.meta.env.BASE_URL + card.image} alt="" loading="lazy" />
             </button>
           ))}
         </div>
-        <div className="carousel-arrows">
+        <div className="carousel-arrows" role="group" aria-label="Navigation des projets">
           <button type="button" aria-label="Projet précédent" onClick={() => animateTo(activeIndex - 1)}>←</button>
-          <span>{String(activeIndex + 1).padStart(2, '0')} / {String(cards.length).padStart(2, '0')}</span>
+          <span aria-live="polite">{String(activeIndex + 1).padStart(2, '0')} / {String(cards.length).padStart(2, '0')}</span>
           <button type="button" aria-label="Projet suivant" onClick={() => animateTo(activeIndex + 1)}>→</button>
         </div>
       </div>

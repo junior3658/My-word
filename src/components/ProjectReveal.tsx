@@ -35,12 +35,14 @@ export default function ProjectReveal({ card, flipState, origin, onClosed }: Pro
     const overlay = overlayRef.current
     const target = cardRef.current
     if (!overlay || !target) return
+    overlay.focus()
     if (reducedMotion()) {
       gsap.set(overlay, { clipPath: 'none' })
       closeRef.current?.focus()
       return
     }
 
+    overlay.focus()
     const radius = Math.hypot(window.innerWidth, window.innerHeight) * 1.2
     const timeline = gsap.timeline({ onComplete: () => closeRef.current?.focus(), onReverseComplete: onClosed })
     if (flipState) {
@@ -109,7 +111,7 @@ export default function ProjectReveal({ card, flipState, origin, onClosed }: Pro
         </div>
         <div className="project-reveal-veil" />
         <header className="project-reveal-header">
-          <a href="#top">JUNIOR NGWEJ <span>/ PORTFOLIO</span></a>
+          <a href="/" onClick={event => { event.preventDefault(); close() }}>JUNIOR NGWEJ <span>/ PORTFOLIO</span></a>
           <button ref={closeRef} type="button" onClick={close}>Fermer <b>✕</b></button>
         </header>
         <div className="project-reveal-content">

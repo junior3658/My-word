@@ -180,7 +180,7 @@ export const projects: Project[] = [
     features: [
       { label: 'Détection d’animaux', state: 'Réalisé' },
       { label: 'Comptage automatisé', state: 'Expérimental' },
-      { label: 'Traitement des petits objets avec SAHI', state: 'Expérimental' as 'En cours' },
+      { label: 'Traitement des petits objets avec SAHI', state: 'Expérimental' },
     ],
     stack: ['Python', 'YOLO', 'SAHI', 'Computer Vision'],
     contribution: 'Participation à la conception et aux expérimentations du système.',
