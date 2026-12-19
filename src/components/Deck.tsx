@@ -1,27 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { gsap } from 'gsap'
-import { Flip } from 'gsap/Flip'
 import { chapters, projects } from '../data/content'
 import Panel from './Panels'
-
-gsap.registerPlugin(Flip)
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function Deck() {
   const [active, setActive] = useState(0)
   const [open, setOpen] = useState<number | null>(null)
-  const cards = useRef<(HTMLElement | null)[]>([])
   const closeBtn = useRef<HTMLButtonElement>(null)
 
-  const morph = (next: number | null) => {
-    const index = next ?? open
-    if (index === null) return
-    const el = cards.current[index]
-    const state = el ? Flip.getState(el) : null
-    flushSync(() => setOpen(next))
-    if (el && state) Flip.from(state, { duration: calm() ? 0 : .72, ease: 'power3.inOut', scale: false })
-  }
+  const morph = (next: number | null) => setOpen(next)
 
   const go = (direction: number) => {
     const next = (active + direction + chapters.length) % chapters.length
