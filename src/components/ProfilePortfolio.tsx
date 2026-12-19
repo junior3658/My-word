@@ -3,12 +3,6 @@ import { skills, contact } from '../data/content'
 const skillMarks: Record<string, string> = {
   'Développement logiciel': '</>', 'Intelligence artificielle': '✳', 'En apprentissage': '↗', 'Domaines à explorer': '⌘',
 }
-const projectVisuals: Record<string, string> = {
-  'orient-plus': 'OP', 'snipr-rdc': 'SR', 'nova-ai-circuit-designer': 'NOVA',
-  'sos-connect': 'SOS', 'kashflow': 'K$', 'eny-pdf-manager': 'PDF',
-  'counts-for-me': 'CV', 'pierrette-mode': 'PM',
-}
-const extraProjects = others.map(item => ({ ...item, status: 'Concept / laboratoire' }))
 
 export default function ProfilePortfolio() {
   return (
