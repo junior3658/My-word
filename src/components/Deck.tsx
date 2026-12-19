@@ -8,6 +8,7 @@ import { immersiveCards, type ImmersiveCard } from '../data/immersive'
 import ImmersiveCarousel from './ImmersiveCarousel'
 import ProjectReveal from './ProjectReveal'
 import Panel from './Panels'
+import ProfilePortfolio from './ProfilePortfolio'
 
 gsap.registerPlugin(Flip)
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -138,10 +139,12 @@ export default function Deck() {
       <header className="global-header">
         <a className="global-brand" href="/" onClick={scrollTo("top")}>JUNIOR NGWEJ <span>/ PORTFOLIO</span></a>
         <nav aria-label="Navigation principale">
-          <a href="/" onClick={scrollTo("projects")}>Projets</a><a href="/" onClick={scrollTo("chapters")}>Parcours</a><a href="/" onClick={scrollTo("contact")}>Contact</a>
+          <a href="/" onClick={scrollTo("profil")}>Profil</a><a href="/" onClick={scrollTo("competences")}>Compétences</a><a href="/" onClick={scrollTo("all-projects")}>Projets</a><a href="/" onClick={scrollTo("contact")}>Contact</a>
         </nav>
         <span className="global-location">Lubumbashi, RDC</span>
       </header>
+
+      <ProfilePortfolio />
 
       <section className="immersive-hero" id="top">
         <div className="project-intro">
