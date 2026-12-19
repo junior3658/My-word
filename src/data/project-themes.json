@@ -1,0 +1,68 @@
+{
+  "orientPlus": {
+    "bg": "#0E100E",
+    "fg": "#FFFFFF",
+    "accent": "#CCC5C4",
+    "overlay": "rgba(14,16,14,.78)"
+  },
+  "snipr": {
+    "bg": "#0E100E",
+    "fg": "#FFFFFF",
+    "accent": "#9FB4C8",
+    "overlay": "rgba(14,16,14,.80)"
+  },
+  "nova": {
+    "bg": "#F4EDE2",
+    "fg": "#28231D",
+    "accent": "#9A4E12",
+    "overlay": "rgba(244,237,226,.84)"
+  },
+  "sosConnect": {
+    "bg": "#210B10",
+    "fg": "#F8F1F1",
+    "accent": "#FF6972",
+    "overlay": "rgba(33,11,16,.78)"
+  },
+  "kashflow": {
+    "bg": "#0E100E",
+    "fg": "#FFFFFF",
+    "accent": "#D7A85A",
+    "overlay": "rgba(14,16,14,.80)"
+  },
+  "eny": {
+    "bg": "#0E100E",
+    "fg": "#FFFFFF",
+    "accent": "#A9B9AA",
+    "overlay": "rgba(14,16,14,.82)"
+  },
+  "counts": {
+    "bg": "#0E100E",
+    "fg": "#FFFFFF",
+    "accent": "#A9B9AA",
+    "overlay": "rgba(14,16,14,.82)"
+  },
+  "pierrette": {
+    "bg": "#0E100E",
+    "fg": "#FFFFFF",
+    "accent": "#E6B4C7",
+    "overlay": "rgba(14,16,14,.80)"
+  },
+  "pixelforge": {
+    "bg": "#F0E8DA",
+    "fg": "#211D18",
+    "accent": "#9B511C",
+    "overlay": "rgba(240,232,218,.86)"
+  },
+  "univote": {
+    "bg": "#071B3A",
+    "fg": "#F7F5EB",
+    "accent": "#DDBB59",
+    "overlay": "rgba(7,27,58,.82)"
+  },
+  "mecano": {
+    "bg": "#FFFFFF",
+    "fg": "#10131B",
+    "accent": "#10131B",
+    "overlay": "rgba(255,255,255,.86)"
+  }
+}
