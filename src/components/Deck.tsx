@@ -1,47 +1,54 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { gsap } from 'gsap'
+import { Flip } from 'gsap/Flip'
 import { chapters } from '../data/content'
 import { immersiveCards, type ImmersiveCard } from '../data/immersive'
 import ImmersiveCarousel from './ImmersiveCarousel'
+import ProjectReveal from './ProjectReveal'
 import Panel from './Panels'
 
+gsap.registerPlugin(Flip)
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const contrast = (hex: string) => {
+const luminance = (hex: string) => {
   const rgb = hex.replace('#', '').match(/.{2}/g)!.map(value => parseInt(value, 16) / 255)
-  const linear = rgb.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
-  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+  const linear = rgb.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
+  return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2]
 }
 const contrastInk = (accent: string) => {
-  const luminance = contrast(accent)
+  const light = luminance(accent)
   const ratio = (a: number, b: number) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
-  return ratio(luminance, 1) >= ratio(luminance, 0.005) ? '#FFFFFF' : '#101010'
+  return ratio(light, 1) >= ratio(light, .005) ? '#FFFFFF' : '#101010'
 }
+
+type FlipSnapshot = ReturnType<typeof Flip.getState>
 
 export default function Deck() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [chapterOpen, setChapterOpen] = useState<number | null>(null)
   const [projectOpen, setProjectOpen] = useState<ImmersiveCard | null>(null)
+  const [flipState, setFlipState] = useState<FlipSnapshot | null>(null)
   const pageRef = useRef<HTMLElement>(null)
   const bgA = useRef<HTMLDivElement>(null)
   const bgB = useRef<HTMLDivElement>(null)
   const bgActive = useRef<0 | 1>(0)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const closeChapterRef = useRef<HTMLButtonElement>(null)
-
+  const previousFocus = useRef<HTMLElement | null>(null)
+  const origin = useRef({ x: 0, y: 0 })
   const active = immersiveCards[activeIndex]
 
   useLayoutEffect(() => {
     if (!pageRef.current) return
-    const initial = immersiveCards[0]
     gsap.set(pageRef.current, {
-      '--bg': initial.theme.bg,
-      '--fg': initial.theme.fg,
-      '--accent': initial.theme.accent,
-      '--accent-ink': contrastInk(initial.theme.accent),
-      '--overlay': initial.theme.overlay,
+      '--bg': immersiveCards[0].theme.bg,
+      '--fg': immersiveCards[0].theme.fg,
+      '--accent': immersiveCards[0].theme.accent,
+      '--accent-ink': contrastInk(immersiveCards[0].theme.accent),
+      '--overlay': immersiveCards[0].theme.overlay,
     })
     if (bgA.current) {
-      bgA.current.style.backgroundImage = `url("${import.meta.env.BASE_URL}${initial.image}")`
+      bgA.current.style.backgroundImage = 'url("' + import.meta.env.BASE_URL + immersiveCards[0].image + '")'
       gsap.set(bgA.current, { opacity: 1, scale: 1.04 })
     }
   }, [])
@@ -64,7 +71,7 @@ export default function Deck() {
     const nextLayer = bgActive.current === 0 ? bgB.current : bgA.current
     const currentLayer = bgActive.current === 0 ? bgA.current : bgB.current
     if (nextLayer) {
-      nextLayer.style.backgroundImage = `url("${import.meta.env.BASE_URL}${active.image}")`
+      nextLayer.style.backgroundImage = 'url("' + import.meta.env.BASE_URL + active.image + '")'
       gsap.set(nextLayer, { opacity: 0, scale: 1.1 })
       const timeline = gsap.timeline()
       timeline.to(nextLayer, { opacity: 1, scale: 1.035, duration, ease: 'power2.inOut' }, 0)
@@ -75,7 +82,7 @@ export default function Deck() {
       const words = titleRef.current.querySelectorAll('.project-title-word')
       gsap.fromTo(words, { yPercent: 115, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .58, stagger: .055, ease: 'power3.out', overwrite: true })
     }
-  }, [activeIndex, active])
+  }, [activeIndex])
 
   useEffect(() => {
     if (chapterOpen === null) return
@@ -87,7 +94,17 @@ export default function Deck() {
   }, [chapterOpen])
 
   const openProject = (card: ImmersiveCard, element: HTMLElement) => {
-    setProjectOpen(card)
+    if (!card.project || projectOpen) return
+    previousFocus.current = element
+    const rect = element.getBoundingClientRect()
+    origin.current = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+    setFlipState(reducedMotion() ? null : Flip.getState(element))
+    flushSync(() => setProjectOpen(card))
+  }
+
+  const openActiveProject = () => {
+    const element = document.querySelector<HTMLElement>('[data-flip-id="' + active.slug + '"]')
+    if (element) openProject(active, element)
   }
 
   return (
@@ -117,7 +134,7 @@ export default function Deck() {
           <p className="project-summary">{active.project?.summary ?? 'Présentation et contribution à confirmer.'}</p>
           <div className="project-intro-meta"><span>{active.status}</span><span>{String(activeIndex + 1).padStart(2, '0')} / 05</span></div>
           {active.project
-            ? <button className="open-project-button" type="button" onClick={() => setProjectOpen(active)}>Découvrir le projet <span>↗</span></button>
+            ? <button className="open-project-button" type="button" onClick={openActiveProject}>Découvrir le projet <span>↗</span></button>
             : <span className="project-unconfirmed">Détails non disponibles</span>}
           <p className="intro-hint">Défilez · Glissez · Utilisez les flèches</p>
         </div>
@@ -150,9 +167,7 @@ export default function Deck() {
           <Panel id={chapters[chapterOpen].id} />
         </section>
       </div>}
-      {projectOpen && <div className="project-reveal-placeholder" role="dialog" aria-modal="true" aria-label={projectOpen.name}>
-        <button type="button" onClick={() => setProjectOpen(null)}>Fermer ✕</button><h2>{projectOpen.name}</h2>
-      </div>}
+      {projectOpen && <ProjectReveal card={projectOpen} flipState={flipState} origin={origin.current} onClosed={() => { setProjectOpen(null); previousFocus.current?.focus() }} />}
     </main>
   )
 }
