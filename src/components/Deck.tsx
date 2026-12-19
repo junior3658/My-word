@@ -32,6 +32,7 @@ export default function Deck() {
   useEffect(() => {
     if (open === null) return
     closeBtn.current?.focus()
+    if (!calm()) gsap.from('.chapter-modal > *', { opacity: 0, y: 18, stagger: 0.055, delay: 0.12, duration: 0.45, ease: 'power3.out' })
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') morph(null) }
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -44,7 +45,7 @@ export default function Deck() {
       <header className="top">
         <a className="brand" href="#top" onClick={() => { setOpen(null); setActive(0) }}>JUNIOR NGWEJ<span> / PORTFOLIO</span></a>
         <nav className="top-nav" aria-label="Navigation principale">
-          <a href="#work">Projets</a><a href="#journey">Parcours</a><a href="#contact" onClick={() => { setActive(5); morph(5) }}>Contact</a>
+          <a href="#work">Projets</a><a href="#journey">Parcours</a><a href="#contact">Contact</a>
         </nav>
         <span className="availability"><i /> LUBUMBASHI, RDC</span>
       </header>
