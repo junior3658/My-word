@@ -111,7 +111,8 @@ export default function ImmersiveCarousel({ cards, activeIndex, onActiveChange, 
     const observer = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? false }, { threshold: 0.35 })
     observer.observe(stage)
     const timer = window.setInterval(() => {
-      if (!visible || document.hidden || drag.current.active || stage.matches(':hover') || stage.contains(document.activeElement)) return
+      const finePointerHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches && stage.matches(':hover')
+      if (!visible || document.hidden || drag.current.active || finePointerHover || stage.contains(document.activeElement)) return
       if (Date.now() - lastInteraction.current < 6000) return
       animateTo((Math.round(position.current.value) + 1) % cards.length, 0.85)
     }, 3000)
