@@ -33,15 +33,15 @@ export const experiences = [
     org: 'Connexe Africa',
     role: 'Stagiaire',
     period: 'Deux années consécutives',
-    description: 'Deux expériences de stage qui ont contribué à construire mes premiers repères dans un environnement professionnel.',
-    details: ['Découverte des pratiques de travail en équipe', 'Confrontation des connaissances théoriques aux besoins du terrain'],
+    description: 'Deux années consécutives de stage. Les missions détaillées pourront être ajoutées à partir de ton expérience exacte.',
+    details: ['Missions précises à documenter'],
   },
   {
     org: 'Université Protestante de Lubumbashi',
     role: 'Service informatique',
     period: 'Une année',
-    description: 'Expérience au sein du service informatique de l’UPL, dans un environnement académique.',
-    details: ['Participation aux activités du service informatique', 'Apprentissage du fonctionnement d’un service IT'],
+    description: 'Une année au sein du service informatique de l’UPL. Les responsabilités détaillées restent à documenter.',
+    details: ['Responsabilités précises à documenter'],
   },
 ]
 
@@ -61,7 +61,7 @@ export interface Project {
   summary: string
   problem: string
   approach: string
-  features: { label: string; state: 'Réalisé' | 'En cours' | 'Envisagé' }[]
+  features: { label: string; state: 'Réalisé' | 'En cours' | 'Envisagé' | 'Expérimental' }[]
   stack: string[]
   contribution: string
   learning: string
@@ -167,7 +167,7 @@ export const projects: Project[] = [
     approach: 'Exploration de modèles de détection et de techniques de découpage d’images pour mieux traiter les petits objets. Une expérimentation documentée porte sur un troupeau de 52 bovins.',
     features: [
       { label: 'Détection d’animaux', state: 'Réalisé' },
-      { label: 'Comptage automatisé', state: 'Expérimental' as 'En cours' },
+      { label: 'Comptage automatisé', state: 'Expérimental' },
       { label: 'Traitement des petits objets avec SAHI', state: 'Expérimental' as 'En cours' },
     ],
     stack: ['Python', 'YOLO', 'SAHI', 'Computer Vision'],
