@@ -5,42 +5,28 @@ import { contact, experiences, others, projects, skills, vision } from '../data/
 function Copy({ text }: { text: string }) {
   const [done, setDone] = useState(false)
   const copy = async () => {
-    try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 2000) } catch { window.location.href = `mailto:${text}` }
+    try { await navigator.clipboard.writeText(text); setDone(true); window.setTimeout(() => setDone(false), 1800) }
+    catch { window.location.href = `mailto:${text}` }
   }
-  return <button className="btn" onClick={copy}>{done ? 'Email copié' : 'Copier l’email'}</button>
+  return <button className="btn ghost" onClick={copy}>{done ? 'Adresse copiée ✓' : 'Copier l’adresse'}</button>
 }
 
 export default function Panel({ id }: { id: string }) {
   switch (id) {
     case 'profil':
-      return (<div className="panel-body prose">
-        <p className="quote">Je ne veux pas simplement utiliser la technologie. Je veux comprendre comment elle fonctionne, apprendre à la concevoir et créer les systèmes de demain.</p>
-        <p>Je suis Junior Ngwej, étudiant en BAC 3 Intelligence Artificielle et développeur logiciel. Mon parcours se situe entre développement logiciel, IA et ingénierie informatique : applications, backend, Machine Learning et intégration de systèmes intelligents dans des solutions concrètes.</p>
-        <p>Je cherche aussi à comprendre les fondements mathématiques et techniques de ce que j’utilise : algèbre linéaire, probabilités, optimisation, algorithmique.</p>
-        <p>Mon ambition : concevoir, développer et déployer des systèmes intelligents.</p>
-      </div>)
+      return <div className="panel-body profile-panel">
+        <p className="quote">« Je ne veux pas simplement utiliser la technologie. Je veux comprendre comment elle fonctionne, apprendre à la concevoir et créer les systèmes de demain. »</p>
+        <div className="profile-columns"><div><p>Je suis <strong>Junior Ngwej</strong>, étudiant en troisième année de Bachelor en Intelligence Artificielle à l’Université Protestante de Lubumbashi. Mon parcours combine développement logiciel, backend et exploration des systèmes intelligents.</p><p>Je m’intéresse autant à la construction d’une application qu’aux mécanismes qui la rendent possible : algorithmique, données, modèles, architecture et déploiement.</p></div><aside><span>FOCUS</span><b>Software Engineering</b><b>Artificial Intelligence</b><b>Robotics & Embedded</b></aside></div>
+      </div>
     case 'competences':
-      return (<div className="panel-body">{skills.map(s => (
-        <section key={s.level}><h3>{s.level}</h3><ul className="tags">{s.items.map(i => <li key={i}>{i}</li>)}</ul></section>))}</div>)
+      return <div className="panel-body skills-panel">{skills.map(group => <section className="skill-group" key={group.level}><div><h3>{group.level}</h3><p>{group.note}</p></div><ul className="tags">{group.items.map(item => <li key={item}>{item}</li>)}</ul></section>)}</div>
     case 'experience':
-      return (<div className="panel-body">{experiences.map(e => (
-        <section key={e.org}><h3>{e.org}</h3><p>{e.what}</p><p className="muted">Dates et missions : à compléter.</p></section>))}</div>)
+      return <div className="panel-body timeline-panel">{experiences.map((item, index) => <article className="timeline-item" key={item.org}><span>0{index + 1}</span><div><p className="eyebrow">{item.period}</p><h3>{item.org}</h3><strong>{item.role}</strong><p>{item.description}</p><ul>{item.details.map(detail => <li key={detail}>{detail}</li>)}</ul></div></article>)}</div>
     case 'projets':
-      return (<div className="panel-body">
-        <ul className="plist">{projects.map(p => (
-          <li key={p.slug}><Link to={`/projets/${p.slug}`}><strong>{p.name}</strong><span>{p.category}</span><em>{p.status}</em></Link></li>))}</ul>
-        <h3>Autres initiatives</h3>
-        <ul className="others">{others.map(([n, d]) => <li key={n}><strong>{n}</strong> {d}</li>)}</ul>
-      </div>)
+      return <div className="panel-body projects-panel"><p className="panel-intro">Chaque projet est présenté avec son contexte, son approche, mon rôle et son état d’avancement. Les pistes futures sont explicitement distinguées de ce qui a déjà été réalisé.</p><div className="panel-project-list">{projects.map(project => <Link to={`/projets/${project.slug}`} key={project.slug}><span>{project.number}</span><div><small>{project.category}</small><h3>{project.name}</h3><p>{project.summary}</p></div><i>↗</i></Link>)}</div><h3 className="subheading">Autres explorations</h3><div className="other-grid">{others.map(item => <div key={item.name}><strong>{item.name}</strong><p>{item.description}</p></div>)}</div></div>
     case 'vision':
-      return (<div className="panel-body">
-        <p className="prose">Problème réel, analyse, mathématiques, algorithmes, modèle IA, architecture logicielle, développement, déploiement, application réelle.</p>
-        <div className="axes">{vision.map(([t, d]) => <section key={t}><h3>{t}</h3><p>{d}</p></section>)}</div></div>)
+      return <div className="panel-body vision-panel"><p className="quote">Du problème réel au système déployé : comprendre chaque étape, et ne pas s’arrêter au prototype.</p><div className="vision-grid">{vision.map(item => <article key={item.number}><span>{item.number}</span><h3>{item.title}</h3><p>{item.text}</p></article>)}</div><p className="panel-note">Mon objectif est de développer une maîtrise transversale : mathématiques, algorithmique, ingénierie logicielle, IA, déploiement et interaction avec le monde physique.</p></div>
     default:
-      return (<div className="panel-body prose">
-        <p className="quote">Construisons quelque chose d’intelligent.</p>
-        <p><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
-        <p><Copy text={contact.email} /> <a className="btn" href={contact.github} target="_blank" rel="noreferrer">GitHub</a></p>
-        <p className="muted">LinkedIn, CV et formulaire de contact : à ajouter.</p></div>)
+      return <div className="panel-body contact-panel"><p className="quote">Une idée ambitieuse mérite une bonne conversation.</p><p>Pour une collaboration, un projet, une opportunité ou un échange technique, vous pouvez me joindre ici :</p><a className="contact-email" href={`mailto:${contact.email}`}>{contact.email} ↗</a><div className="contact-actions"><Copy text={contact.email} /><a className="btn ghost" href={contact.github} target="_blank" rel="noreferrer">GitHub ↗</a></div><p className="panel-note">Basé à Lubumbashi, République démocratique du Congo.</p></div>
   }
 }
