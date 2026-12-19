@@ -72,7 +72,7 @@ export default function Deck() {
       <section className="ticker" aria-label="Domaines"><div>SOFTWARE ENGINEERING <b>✳</b> MACHINE LEARNING <b>✳</b> COMPUTER VISION <b>✳</b> AUTOMATION <b>✳</b> ROBOTICS <b>✳</b> SOFTWARE ENGINEERING <b>✳</b></div></section>
 
       <section className="section work-section" id="work">
-        <div className="section-heading"><div><p className="eyebrow">SELECTED WORK / 2024—2026</p><h2>Des idées.<br /><em>Des systèmes.</em></h2></div><p>Une sélection de projets qui illustrent mon exploration du développement logiciel, de l’IA et des applications concrètes.</p></div>
+        <div className="section-heading"><div><p className="eyebrow">SELECTED WORK / PROJECT ARCHIVE</p><h2>Des idées.<br /><em>Des systèmes.</em></h2></div><p>Une sélection de projets qui illustrent mon exploration du développement logiciel, de l’IA et des applications concrètes.</p></div>
         <div className="project-grid">
           {projects.map(project => (
             <a className="project-tile" href={`#/projets/${project.slug}`} key={project.slug}>
