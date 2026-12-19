@@ -1,4 +1,4 @@
-import { experiences, others, projects, skills, contact } from '../data/content'
+import { skills, contact } from '../data/content'
 
 const skillMarks: Record<string, string> = {
   'Développement logiciel': '</>', 'Intelligence artificielle': '✳', 'En apprentissage': '↗', 'Domaines à explorer': '⌘',
@@ -58,36 +58,7 @@ export default function ProfilePortfolio() {
         </div>
       </section>
 
-      <section className="experience-strip" id="experience">
-        <p className="profile-kicker">03 / EXPÉRIENCE</p>
-        <div className="experience-list">
-          {experiences.map((item, index) => <article key={item.org}>
-            <span>0{index + 1}</span><div><h3>{item.org}</h3><p>{item.role} · {item.period}</p><small>{item.description}</small></div>
-          </article>)}
-        </div>
-      </section>
 
-      <section className="all-projects-section" id="all-projects" aria-labelledby="all-projects-title">
-        <div className="section-heading project-heading">
-          <p className="profile-kicker">04 / SELECTED WORK & LABS</p>
-          <h2 id="all-projects-title">Projets &<br/><em>expérimentations.</em></h2>
-          <p>Produits, prototypes et concepts. Les visuels manquants pourront être ajoutés plus tard ; les cartes restent volontairement lisibles sans capture.</p>
-        </div>
-        <div className="all-projects-grid">
-          {projects.map(project => <a className="all-project-card" href={'#/projets/' + project.slug} key={project.slug}>
-            <div className="project-art" aria-hidden="true"><span>{projectVisuals[project.slug] ?? 'AI'}</span><i>↗</i></div>
-            <div className="all-project-meta"><span>{project.category}</span><span>{project.number}</span></div>
-            <h3>{project.name}</h3><p>{project.summary}</p>
-            <div className="project-card-bottom"><span>{project.status}</span><span>{project.stack.slice(0, 3).join(' · ')}</span></div>
-          </a>)}
-          {extraProjects.map((project, index) => <article className="all-project-card concept-card" key={project.name}>
-            <div className="project-art" aria-hidden="true"><span>{project.name.slice(0, 2).toUpperCase()}</span><i>＋</i></div>
-            <div className="all-project-meta"><span>CONCEPT / LABORATOIRE</span><span>{String(index + 9).padStart(2, '0')}</span></div>
-            <h3>{project.name}</h3><p>{project.description}</p>
-            <div className="project-card-bottom"><span>À documenter</span><span>Visuel à ajouter</span></div>
-          </article>)}
-        </div>
-      </section>
     </>
   )
 }
