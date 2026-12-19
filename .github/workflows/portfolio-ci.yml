@@ -2,9 +2,9 @@ name: Portfolio CI
 
 on:
   push:
-    branches: [feat/immersive-cards]
+    branches: [feat/immersive-cards, feat/mobile-perfect]
   pull_request:
-    branches: [main, feature/portfolio-rework]
+    branches: [feature/portfolio-rework]
 
 jobs:
   build:
