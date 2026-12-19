@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import Deck from './components/Deck'
 import ProjectPage from './pages/ProjectPage'
-import './styles.css'
+import './immersive.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
