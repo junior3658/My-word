@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import type { CSSProperties, KeyboardEvent } from 'react'
 import { gsap } from 'gsap'
 import { Flip } from 'gsap/Flip'
 import type { ImmersiveCard } from '../data/immersive'
@@ -28,6 +29,7 @@ export default function ProjectReveal({ card, flipState, origin, onClosed }: Pro
   const cardRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const timelineRef = useRef<gsap.core.Timeline | null>(null)
+  const project = card.project
 
   useLayoutEffect(() => {
     const overlay = overlayRef.current
@@ -73,7 +75,7 @@ export default function ProjectReveal({ card, flipState, origin, onClosed }: Pro
     else timelineRef.current?.reverse()
   }
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
       event.preventDefault()
       close()
@@ -100,7 +102,7 @@ export default function ProjectReveal({ card, flipState, origin, onClosed }: Pro
           '--accent': card.theme.accent,
           '--accent-ink': buttonInk(card.theme.accent),
           '--overlay': card.theme.overlay,
-        } as React.CSSProperties}
+        } as CSSProperties}
       >
         <div className="project-reveal-image">
           <img src={import.meta.env.BASE_URL + card.image} alt={'Aperçu de l’interface de ' + card.name + ', données de démonstration'} />
@@ -113,12 +115,53 @@ export default function ProjectReveal({ card, flipState, origin, onClosed }: Pro
         <div className="project-reveal-content">
           <p className="project-reveal-category">{card.category}</p>
           <h2>{card.name.split(' ').map((word, index) => <span className="reveal-title-word" key={index}>{word}{' '}</span>)}</h2>
-          <p className="project-reveal-summary">{card.project?.summary}</p>
+          <p className="project-reveal-summary">{project?.summary}</p>
           <div className="project-reveal-meta">
             <span>{card.status}</span>
             <span>Aperçu de l’interface · données de démonstration</span>
           </div>
         </div>
+
+        {project && <div className="project-detail-content">
+          <figure className="project-detail-preview">
+            <img src={import.meta.env.BASE_URL + card.image} alt={'Aperçu de l’interface de ' + card.name + ', données de démonstration'} />
+            <figcaption>Aperçu de l’interface — cette capture contient des données de démonstration.</figcaption>
+          </figure>
+
+          <section className="project-detail-section">
+            <p className="project-detail-label">01 / CONTEXTE</p>
+            <h3>Le problème</h3>
+            <p>{project.problem}</p>
+          </section>
+          <section className="project-detail-section">
+            <p className="project-detail-label">02 / APPROCHE</p>
+            <h3>La démarche</h3>
+            <p>{project.approach}</p>
+          </section>
+          <section className="project-detail-section">
+            <p className="project-detail-label">03 / AVANCEMENT</p>
+            <h3>Fonctionnalités</h3>
+            <ul className="project-feature-list">
+              {project.features.map(feature => <li key={feature.label}><span>{feature.label}</span><em>{feature.state}</em></li>)}
+            </ul>
+          </section>
+          <section className="project-detail-section">
+            <p className="project-detail-label">04 / TECHNOLOGIES</p>
+            <h3>Stack technique</h3>
+            <ul className="project-tech-list">{project.stack.map(item => <li key={item}>{item}</li>)}</ul>
+          </section>
+          <section className="project-detail-section">
+            <p className="project-detail-label">05 / CONTRIBUTION</p>
+            <h3>Mon rôle</h3>
+            <p>{project.contribution}</p>
+          </section>
+          <section className="project-detail-section">
+            <p className="project-detail-label">06 / APPRENTISSAGE</p>
+            <h3>Ce que j’en retiens</h3>
+            <p>{project.learning}</p>
+          </section>
+          <div className="project-detail-end"><span>{card.name}</span><button type="button" onClick={close}>Revenir aux projets ↑</button></div>
+        </div>}
       </article>
     </div>
   )
