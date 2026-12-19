@@ -1,3 +1,5 @@
+import themes from './project-themes.json'
+
 export const contact = {
   email: 'juniorngwej3@gmail.com',
   github: 'https://github.com/Junior3658',
@@ -52,6 +54,8 @@ export const vision = [
   { number: '04', title: 'Robotics & Embedded', text: 'Connecter le calcul intelligent aux capteurs, aux actionneurs et aux contraintes physiques.' },
 ]
 
+export interface ProjectTheme { bg: string; fg: string; accent: string; overlay: string }
+
 export interface Project {
   slug: string
   name: string
@@ -67,11 +71,13 @@ export interface Project {
   learning: string
   image?: string
   number: string
+  theme: ProjectTheme
 }
 
 export const projects: Project[] = [
   {
     number: '01', slug: 'orient-plus', name: "Orient’Plus", category: 'EDTECH / MACHINE LEARNING', status: 'Développé et expérimenté', mode: 'À préciser',
+    theme: themes.orientPlus,
     summary: 'Une plateforme d’orientation universitaire qui aide les nouveaux diplômés à explorer une filière adaptée à leur profil, dans le contexte des sept facultés de l’UPL.',
     problem: 'Le choix d’une filière universitaire est une décision importante. Orient’Plus cherche à structurer cette réflexion en exploitant les informations fournies par l’étudiant.',
     approach: 'Développement d’une application web avec Flask et intégration d’un modèle de classification Scikit-learn basé sur MLPClassifier.',
@@ -86,6 +92,7 @@ export const projects: Project[] = [
   },
   {
     number: '02', slug: 'snipr-rdc', name: 'SNIPR RDC', category: 'IA / GÉOSPATIAL / PRÉVENTION', status: 'En développement', mode: 'Équipe',
+    theme: themes.snipr,
     summary: 'Un système d’aide à l’identification et à la prévention des risques environnementaux et humanitaires en République démocratique du Congo.',
     problem: 'Les informations sur les risques peuvent être dispersées. Le projet vise à les organiser pour faciliter l’analyse des zones exposées et la prise de décision.',
     approach: 'Conception d’un système articulant backend, données de risque, visualisation géographique et briques prédictives. Le projet est développé en équipe de trois personnes.',
@@ -100,6 +107,7 @@ export const projects: Project[] = [
   },
   {
     number: '03', slug: 'nova-ai-circuit-designer', name: 'NOVA AI Circuit Designer', category: 'IA / NLP / ÉLECTRONIQUE', status: 'En développement', mode: 'À préciser',
+    theme: themes.nova,
     summary: 'Un assistant de conception électronique qui transforme une description en langage naturel en proposition de circuit.',
     problem: 'La conception électronique implique de comprendre les composants, leurs rôles et leurs connexions. NOVA explore une interface plus accessible entre langage humain et conception de circuits.',
     approach: 'Développement progressif d’un système d’interprétation et de conception assistée par IA. Le travail a progressé jusqu’à la version NOVA-09.',
@@ -116,6 +124,7 @@ export const projects: Project[] = [
   },
   {
     number: '04', slug: 'sos-connect', name: 'SOS-CONNECT.CD', category: 'SÉCURITÉ / URGENCE / ASSISTANCE', status: 'Site web et APK réalisés', mode: 'Équipe',
+    theme: themes.sosConnect,
     summary: 'Une solution numérique conçue pour faciliter l’accès aux services d’urgence et la mise en relation avec des prestataires de sécurité et d’assistance.',
     problem: 'En situation d’urgence, trouver rapidement le bon interlocuteur peut être difficile. Le projet vise à rapprocher les utilisateurs et les services d’assistance.',
     approach: 'Développement d’un site web et d’une application mobile dans le cadre d’un projet collectif.',
@@ -132,6 +141,7 @@ export const projects: Project[] = [
   },
   {
     number: '05', slug: 'kashflow', name: 'KASHFLOW', category: 'FINTECH / PAIEMENT', status: 'En développement', mode: 'À préciser',
+    theme: themes.kashflow,
     summary: 'Un projet fintech conçu dans le cadre du hackathon « Build What’s Next avec PayPal et l’IA », avec l’ambition de rapprocher les paiements PayPal et Mobile Money.',
     problem: 'Les utilisateurs évoluent entre plusieurs moyens de paiement. KASHFLOW explore une expérience qui facilite les échanges entre services de paiement numériques et Mobile Money.',
     approach: 'Développement backend avec une attention particulière portée à la gestion des portefeuilles, à la traçabilité des opérations et à la confirmation des transactions.',
@@ -147,6 +157,7 @@ export const projects: Project[] = [
   },
   {
     number: '06', slug: 'eny-pdf-manager', name: 'ENY PDF Manager', category: 'DOCUMENT AI / AUTOMATISATION', status: 'En développement', mode: 'Individuel',
+    theme: themes.eny,
     summary: 'Une application de gestion documentaire qui permet de modifier des factures et proformas PDF de formats variables tout en préservant leur mise en page.',
     problem: 'Les documents commerciaux ne partagent pas toujours le même modèle. Une modification fiable doit respecter le format original et éviter d’altérer le fichier source.',
     approach: 'Application Django avec traitement PDF via PyMuPDF et intégration de Gemini pour assister l’analyse et la détection des champs.',
@@ -162,6 +173,7 @@ export const projects: Project[] = [
   },
   {
     number: '07', slug: 'counts-for-me', name: 'COUNTS_FOR_ME', category: 'COMPUTER VISION / AGRICULTURE', status: 'Expérimental', mode: 'À préciser',
+    theme: themes.counts,
     summary: 'Une expérimentation de comptage automatique d’animaux à partir d’images et de vidéos, notamment capturées par drone.',
     problem: 'Le comptage manuel sur des images aériennes peut devenir fastidieux, surtout lorsque les animaux sont nombreux ou rapprochés.',
     approach: 'Exploration de modèles de détection et de techniques de découpage d’images pour mieux traiter les petits objets. Une expérimentation documentée porte sur un troupeau de 52 bovins.',
@@ -176,6 +188,7 @@ export const projects: Project[] = [
   },
   {
     number: '08', slug: 'pierrette-mode', name: 'PIERRETTE MODE', category: 'E-COMMERCE / WEB', status: 'Développé, en évolution', mode: 'À préciser',
+    theme: themes.pierrette,
     summary: 'Une boutique en ligne de mode féminine avec catalogue de produits, parcours de commande et interface d’administration.',
     problem: 'Une boutique doit présenter les produits clairement et offrir une gestion simple du catalogue et des commandes.',
     approach: 'Développement d’une plateforme web basée sur Django, avec une interface responsive et des composants frontend.',
