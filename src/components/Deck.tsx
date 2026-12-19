@@ -10,7 +10,6 @@ import ProjectReveal from './ProjectReveal'
 import Panel from './Panels'
 import ProfilePortfolio from './ProfilePortfolio'
 import PortfolioArchive from './PortfolioArchive'
-import PortfolioArchive from './PortfolioArchive'
 
 gsap.registerPlugin(Flip)
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
