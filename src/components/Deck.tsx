@@ -9,6 +9,8 @@ import ImmersiveCarousel from './ImmersiveCarousel'
 import ProjectReveal from './ProjectReveal'
 import Panel from './Panels'
 import ProfilePortfolio from './ProfilePortfolio'
+import PortfolioArchive from './PortfolioArchive'
+import PortfolioArchive from './PortfolioArchive'
 
 gsap.registerPlugin(Flip)
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -166,6 +168,8 @@ export default function Deck() {
           <ImmersiveCarousel cards={immersiveCards} activeIndex={activeIndex} onActiveChange={setActiveIndex} onOpen={openProject} />
         </div>
       </section>
+
+      <PortfolioArchive />
 
       <section className="portfolio-chapters" id="chapters">
         <div className="chapters-heading"><p className="intro-label">Beyond the projects</p><h2>Le parcours derrière<br />les interfaces.</h2></div>
