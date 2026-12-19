@@ -105,6 +105,14 @@ export default function Deck() {
       </section>
 
       <footer className="site-footer" id="contact"><div><p className="eyebrow">HAVE A GOOD CHALLENGE?</p><h2>Construisons<br /><em>quelque chose d’utile.</em></h2></div><div className="footer-right"><a className="btn solid" href={`mailto:juniorngwej3@gmail.com`}>Me contacter ↗</a><p>Junior Ngwej · Lubumbashi, RDC</p><a href="https://github.com/Junior3658" target="_blank" rel="noreferrer">GitHub ↗</a></div><div className="footer-bottom"><span>© 2026 JUNIOR NGWEJ</span><span>BUILDING INTELLIGENT SOLUTIONS.</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>BACK TO TOP ↑</button></div></footer>
+      {open !== null && <div className="chapter-overlay" role="dialog" aria-modal="true" aria-labelledby="chapter-title" onMouseDown={event => { if (event.target === event.currentTarget) morph(null) }}>
+        <section className="chapter-modal">
+          <button ref={closeBtn} className="modal-close" onClick={() => morph(null)} aria-label="Fermer le chapitre">✕ <span>FERMER</span></button>
+          <p className="eyebrow">{chapters[open].eyebrow}</p>
+          <h2 id="chapter-title">{chapters[open].title}</h2>
+          <Panel id={chapters[open].id} />
+        </section>
+      </div>}
     </main>
   )
 }
